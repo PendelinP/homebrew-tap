@@ -1,0 +1,41 @@
+# Checks the casks and installs NotFinder on a clean Mac: on every push
+# (NotFinder's release workflow pushes each new version) and pull request.
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    name: Audit and install
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      # Also makes this checkout available as the tap pendelinp/tap.
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Style
+        run: brew style --cask pendelinp/tap/notfinder
+
+      - name: Audit
+        run: brew audit --cask --online pendelinp/tap/notfinder
+
+      - name: Install
+        run: |
+          brew install --cask pendelinp/tap/notfinder
+          spctl --assess --type execute -vv /Applications/NotFinder.app
+          installed="$(defaults read /Applications/NotFinder.app/Contents/Info CFBundleShortVersionString)"
+          echo "Installed NotFinder $installed"
+          grep -q "version \"$installed\"" "$(brew --repository pendelinp/tap)/Casks/notfinder.rb"
+
+      - name: Uninstall
+        run: |
+          brew uninstall --cask notfinder
+          test ! -e /Applications/NotFinder.app
