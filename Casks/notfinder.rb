@@ -1,6 +1,6 @@
 cask "notfinder" do
-  version "0.1.20"
-  sha256 "c02130f201e4a9217f511f33e260c78fbd4200b5521b8e7050cbb76a0b1f3430"
+  version "0.1.21"
+  sha256 "ae0275f60d58bd3222e88943da11ab42fc94381ec91b9c36d3e2394bfaeadbda"
 
   url "https://github.com/PendelinP/NotFinder/releases/download/v#{version}/NotFinder-#{version}.dmg"
   name "NotFinder"
